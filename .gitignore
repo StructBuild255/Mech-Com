@@ -1,0 +1,57 @@
+# Build artifacts & caches
+bin/
+hub/bin/
+vendor/
+build/
+dist/
+*.deb
+.dub/
+dub.selections.json
+*.o
+*.so
+*.so.*
+*.a
+*.dylib
+*.exe
+aparoid-udp-hub
+mech-voiced
+mech-comd
+test_voice_pipe
+aparoid_ch_worker
+__pycache__/
+*.pyc
+
+# Runtime & compiled SQLite databases, logs, & lockfiles
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+*.lock
+
+# Heavy neural / STT / TTS model weights (managed via scripts/sync_models.sh)
+models/*.onnx
+models/*.onnx.json
+models/*.bin
+models/*.pth
+models/*.pt
+models/*.tar.gz
+models/*.tgz
+models/*.zip
+models/vosk-*
+models/piper-*
+models/DeepFilterNet*
+
+# Secrets, keys, & local environment overrides
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*token*
+.local_api_token
+
+# Sanitization & build artifact guards
+.cache/
+*.bak
+*.env

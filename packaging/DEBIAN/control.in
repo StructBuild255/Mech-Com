@@ -1,0 +1,12 @@
+Package: mech-com
+Version: @VERSION@
+Section: misc
+Priority: optional
+Architecture: @ARCH@
+Maintainer: StructBuild255 <StructBuild255@users.noreply.github.com>
+Depends: libc6, libphobos2-ldc-shared110, libopus0, libpulse0, python3 (>= 3.11)
+Homepage: https://github.com/StructBuild255/Mech-Com
+Description: Mech-Com 48 kHz Opus UDP Mix-Minus Hub & SHM Sidecar (v1.2 FHS)
+ Zero-allocation (@nogc nothrow) 48 kHz Opus VoIP mix-minus intercom hub on
+ UDP :51999, Mech-Studio /dev/shm/mech_gvl v3 COM.* sidecar publisher, and
+ sanitized Aparoid Cartridge Blueprint (/usr/share/mech/cartridges/aparoid-com-hub.sqlite).

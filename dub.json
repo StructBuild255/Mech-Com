@@ -1,0 +1,17 @@
+{
+    "name": "mech-com",
+    "version": "0.3.3",
+    "description": "Real-Time 48 kHz Opus UDP Mix-Minus Hub & Mech-Studio SHM Comms Sidecar (mech-comd)",
+    "authors": ["StructBuild255"],
+    "license": "GPL-3.0-only",
+    "targetType": "executable",
+    "targetPath": "bin",
+    "targetName": "mech-comd",
+    "sourcePaths": ["hub/src"],
+    "excludedSourceFiles": ["hub/src/test_voice_pipe.d", "hub/src/voice_pipe.d"],
+    "dependencies": {
+        "mech-abi": { "path": "../Mech-ABI" }
+    },
+    "libs": ["opus", "pulse-simple", "pulse", "pthread", "m"],
+    "dflags-ldc": ["-O3", "-release", "-boundscheck=on", "-mcpu=x86-64", "-mattr=-avx,-avx2,-bmi,-bmi2,-fma,-lzcnt"]
+}

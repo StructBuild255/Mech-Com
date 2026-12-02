@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ==============================================================================
+# Idempotent Aparoid Comms Hub Cartridge Stamper
+# Initializes a target SQLite WAL database from packaged blueprint
+# /usr/share/mech/cartridges/aparoid-com-hub.sqlite without overwriting an
+# existing live database unless --force is passed.
+# ==============================================================================
+
+BLUEPRINT_DB="${MECH_CARTRIDGE_BLUEPRINT:-/usr/share/mech/cartridges/aparoid-com-hub.sqlite}"
+FORCE=0
+TARGET_DB=""
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -f|--force)
+      FORCE=1
+      shift
+      ;;
+    -h|--help)
+      echo "Usage: $(basename "$0") [--force] [target_sqlite_path]"
+      echo "Default target: /var/lib/mech/mech-studio/mech_studio.sqlite"
+      exit 0
+      ;;
+    *)
+      TARGET_DB="$1"
+      shift
+      ;;
+  esac
+done
+
+if [ -z "$TARGET_DB" ]; then
+  TARGET_DB="/var/lib/mech/mech-studio/mech_studio.sqlite"
+fi
+
+if [ ! -f "$BLUEPRINT_DB" ]; then
+  echo "[FAIL] Blueprint SQLite not found at: $BLUEPRINT_DB" >&2
+  exit 1
+fi
+
+if [ -s "$TARGET_DB" ] && [ "$FORCE" -ne 1 ]; then
+  echo "[SKIP] Target cartridge database already exists ($TARGET_DB); pass --force to overwrite."
+  exit 0
+fi
+
+install -d -m 0750 "$(dirname "$TARGET_DB")"
+rm -f "${TARGET_DB}-wal" "${TARGET_DB}-shm"
+install -m 0600 "$BLUEPRINT_DB" "$TARGET_DB"
+
+python3 - "$TARGET_DB" << 'PYEOF'
+import sqlite3, sys
+conn = sqlite3.connect(sys.argv[1])
+conn.execute("PRAGMA journal_mode=WAL;")
+cnt = conn.execute("SELECT COUNT(*) FROM sys_globals WHERE family='COM';").fetchone()[0]
+conn.close()
+assert cnt >= 11, f"Expected >= 11 COM.* globals, got {cnt}"
+PYEOF
+
+echo "[OK] Stamped Aparoid Comms Hub cartridge -> $TARGET_DB"

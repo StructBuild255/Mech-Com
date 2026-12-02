@@ -1,0 +1,23 @@
+{
+  "package": "mech-com",
+  "version": "0.3.3",
+  "role": "sidecar",
+  "description": "Real-Time 48 kHz Opus UDP Mix-Minus Hub & COM.* SHM Comms Sidecar",
+  "systemd_unit": "mech-com.service",
+  "exec_root": "/usr/lib/mech/mech-com",
+  "cli_tools": [
+    "/usr/bin/mech-comd",
+    "/usr/bin/mech-voice",
+    "/usr/bin/aparoid-udp-hub",
+    "/usr/lib/mech/mech-com/stamp-aparoid-cartridge"
+  ],
+  "config_file": "/etc/mech/com.conf",
+  "state_dir": "/var/lib/mech/mech-com",
+  "cartridge_blueprints": [
+    "/usr/share/mech/cartridges/aparoid-com-hub.sqlite"
+  ],
+  "owned_tag_prefixes": [
+    "COM."
+  ],
+  "read_tag_prefixes": []
+}

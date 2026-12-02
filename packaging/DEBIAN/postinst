@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+  configure)
+    if ! getent group mech >/dev/null 2>&1; then
+      groupadd --system mech || true
+    fi
+    if ! id -u mech >/dev/null 2>&1; then
+      useradd --system --gid mech --home-dir /var/lib/mech --no-create-home --shell /usr/sbin/nologin mech || true
+    fi
+    STATE_DIR="/var/lib/mech/mech-com"
+    install -d -m 0755 "$STATE_DIR"
+    if id -u mech >/dev/null 2>&1; then
+      chown mech:mech "$STATE_DIR"
+    fi
+    if [ -d /run/systemd/system ]; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+      # Restart ONLY if already active; never auto-start on unconfigured staging/build hosts
+      systemctl try-restart mech-com.service >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+
+exit 0

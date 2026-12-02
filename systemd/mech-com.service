@@ -1,0 +1,29 @@
+[Unit]
+Description=Mech-Com 48 kHz Opus UDP Mix-Minus Hub & SHM Sidecar
+After=network-online.target mech-studio.service
+Wants=network-online.target mech-studio.service
+
+[Service]
+Type=simple
+User=mech
+Group=mech
+WorkingDirectory=/usr/lib/mech/mech-com
+EnvironmentFile=-/etc/mech/com.conf
+ExecStart=/usr/lib/mech/mech-com/mech-comd --config /etc/mech/com.conf
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+
+# Real-Time Audio Scheduling & Memory Lock Budgets (48 kHz Opus Mix-Minus Hub)
+LimitRTPRIO=70
+LimitMEMLOCK=infinity
+
+# Systemd Hardening (allows /dev/shm/mech_gvl attach + isolated writes to /var/lib/mech/mech-com)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/mech/mech-com /dev/shm
+
+[Install]
+WantedBy=multi-user.target
